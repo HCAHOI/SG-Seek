@@ -1,0 +1,206 @@
+[tmvec]
+adapter = "tmvec"
+variant = "gpu"
+workloads = ["search"]
+version = "tm-vec-49df71a7-swiss-large+deepblast-ec661fa4-v3"
+executable = "{paths.tmvec}/env/bin/python"
+build = ["python", "install/tmvec.py"]
+args = ["--k=1000", "--assets={paths.tmvec}/models"]
+
+[tmvec-geometry]
+adapter = "tmvec"
+variant = "gpu"
+workloads = ["search"]
+version = "tm-vec-49df71a7-swiss-large+deepblast-ec661fa4-v3"
+executable = "{paths.tmvec}/env/bin/python"
+alignments = true
+args = ["--k=1000", "--assets={paths.tmvec}/models"]
+
+[gtalign-original-gpu]
+adapter = "gtalign_original"
+variant = "gpu"
+workloads = ["search"]
+version = "1.0.1-e72b928a"
+executable = "build/third_party/gtalign-original-gpu/stage/bin/gtalign"
+configure = ["python", "install/gtalign.py"]
+build = ["cmake", "--build", "build/third_party/gtalign-original-gpu", "--target", "install", "--parallel", "4"]
+
+[gtalign-original-gpu.args]
+search = ["--qrs={query}", "--rfs={target}", "-o", "{output}/gtalign", "--outfmt=1", "--sort=0",
+          "--hetatm", "--dev-queries-per-chunk=2", "--dev-queries-total-length-per-chunk=1500",
+          "--dev-min-length=3", "--dev-max-length=5000", "--speed=9", "--pre-score=0.3", "-s", "0.44",
+          "--add-search-by-ss", "--nhits=4000", "--nalns=4000", "--dev-N=,0", "--cpu-threads={cpu_threads}"]
+
+[sgseek-gpu]
+version = "1.0.1+pairlist+sparse"
+executable = "build/method/sgseek-gpu/stage/lib/libsgseek.so"
+configure = ["cmake", "-S", "method/sgseek/src", "-B", "build/method/sgseek-gpu", "-G", "Ninja", "-DCMAKE_CUDA_ARCHITECTURES=native", "-DHAVE_AVX2=1", "-DCMAKE_C_FLAGS=-UTARGET_OS_MAC -DHAVE_UNISTD_H", "-DCMAKE_POSITION_INDEPENDENT_CODE=ON", "-DCMAKE_INSTALL_PREFIX=build/method/sgseek-gpu/stage"]
+build = ["cmake", "--build", "build/method/sgseek-gpu", "--target", "install"]
+
+[foldseek-gpu]
+adapter = "foldseek"
+variant = "gpu"
+workloads = ["search"]
+version = "e28c8d2045b2603f192f20ffdc81b6084b53cc5d"
+executable = "build/third_party/foldseek-gpu/stage/bin/foldseek"
+# The pinned GPU source uses std::this_thread without including <thread>.
+configure = ["cmake", "-S", "third_party/foldseek", "-B", "build/third_party/foldseek-gpu", "-G", "Ninja", "-DENABLE_CUDA=ON", "-DCMAKE_CUDA_ARCHITECTURES=native", "-DHAVE_AVX2=1", "-DCMAKE_CXX_FLAGS=-include thread", "-DCMAKE_INSTALL_PREFIX=build/third_party/foldseek-gpu/stage"]
+build = ["cmake", "--build", "build/third_party/foldseek-gpu", "--target", "install"]
+
+[foldseek-gpu.args]
+search = ["--gpu", "1", "--prefilter-mode", "1", "-s", "9.5", "-e", "10", "--max-seqs", "2000"]
+
+[sgseek]
+adapter = "sgseek"
+variant = "gpu"
+workloads = ["search"]
+version = "sgseek 1.0.1+pairlist+sparse (method/sgseek)"
+executable = "build/method/sgseek-gpu/stage/lib/libsgseek.so"
+# SG-Seek's default configuration; its index comes from configs/indexes.toml through `run --index`.
+foldseek = "build/third_party/foldseek-gpu/stage/bin/foldseek"
+foldseek_variant = "gpu"
+
+[sgseek.args]
+search = [
+  "--entrance-size=1000",
+  "--letter-scan-tracks=auto", "--segment-search-top=500",
+  "--graph-walk-late-nomination", "--graph-walk-inproc", "--graph-walk-scored=graph", "--graph-walk-stream=1",
+  "--nominate-level=sub:0.8",
+  "--foldseek-args=-s 9.5 -e 1e10 --max-seqs 2000 --alignment-type 2 --alignment-mode 1 --gpu 1 --prefilter-mode 1",
+  "--coarse-refine", "--nominate-tm=0.3", "--nominate-union=1", "--dev-queries-total-length-per-portion=50000",
+  "-v", "--outfmt=1", "--sort=0", "-s", "0", "--pre-score=0", "--dev-min-length=3", "--io-unpinned",
+  "--speed=9",
+  "--coarse-device=gpu", "--dev-queries-per-portion=auto",
+  "--convergence=1", "--refinement=0",
+  "--soft-refinement=6", "--soft-starts=3",
+]
+
+[foldseek-gpu-aln]
+adapter = "foldseek"
+variant = "gpu"
+workloads = ["search"]
+version = "e28c8d2045b2603f192f20ffdc81b6084b53cc5d"
+executable = "build/third_party/foldseek-gpu/stage/bin/foldseek"
+alignments = true
+
+[foldseek-gpu-aln.args]
+search = ["--gpu", "1", "--prefilter-mode", "1", "-s", "9.5", "-e", "10", "--max-seqs", "2000"]
+
+[dalilite]
+adapter = "dalilite"
+variant = "cpu"
+workloads = ["search"]
+version = "5"
+executable = "{paths.dalilite}/bin/dali.pl"
+build = ["python", "install/dalilite.py", "{paths.dalilite}"]
+args = ["--outfmt", "summary", "--clean"]
+
+[dalilite-hierarchical]
+adapter = "dalilite"
+variant = "cpu"
+workloads = ["search"]
+version = "5"
+executable = "{paths.dalilite}/bin/dali.pl"
+build = ["python", "install/dalilite.py", "{paths.dalilite}"]
+args = ["--outfmt", "summary", "--clean", "--hierarchical", "--BLASTP_EXE", "blastp", "--BLAST_NUM_THREADS", "1"]
+
+[reseek]
+adapter = "reseek"
+variant = "cpu"
+workloads = ["search"]
+version = "v3.01-0fb5c70"
+executable = "{paths.reseek}"
+build = ["bash", "install/reseek.sh"]
+args = ["--mode", "sensitive", "--stats", "superfamily"]
+
+[reseek-geometry]
+adapter = "reseek"
+variant = "cpu"
+workloads = ["search"]
+version = "v3.01-0fb5c70"
+executable = "{paths.reseek}"
+args = ["--mode", "sensitive", "--stats", "superfamily"]
+alignments = true
+max_alignments = 4000
+
+[gtalign-fn-homology]
+adapter = "gtalign_original"
+variant = "gpu"
+workloads = ["search"]
+version = "1.0.1-e72b928a"
+ranking = "avg_tm"
+executable = "{paths.gtalign}"
+
+[gtalign-fn-homology.args]
+search = ["--qrs={query}", "--rfs={target}", "-o", "{output}/gtalign", "--outfmt=1", "--sort=3",
+          "--hetatm", "--dev-queries-per-chunk=2", "--dev-queries-total-length-per-chunk=1500",
+          "--dev-min-length=3", "--dev-max-length=5000", "--pre-similarity=0", "-s", "0.44",
+          "--add-search-by-ss", "--nhits=50000", "--nalns=50000", "--dev-N=,0", "--cpu-threads={cpu_threads}"]
+
+[gtalign-fn-geometry]
+adapter = "gtalign_original"
+variant = "gpu"
+workloads = ["search"]
+version = "1.0.1-e72b928a"
+ranking = "qtm"
+executable = "{paths.gtalign}"
+
+[gtalign-fn-geometry.args]
+search = ["--qrs={query}", "--rfs={target}", "-o", "{output}/gtalign", "--outfmt=1", "--sort=2",
+          "--hetatm", "--dev-queries-per-chunk=2", "--dev-queries-total-length-per-chunk=1500",
+          "--dev-min-length=3", "--dev-max-length=5000", "--pre-similarity=0", "-s", "0.44",
+          "--add-search-by-ss", "--nhits=50000", "--nalns=50000", "--dev-N=,0", "--cpu-threads={cpu_threads}"]
+
+[tmalign-homology]
+adapter = "tmalign"
+variant = "cpu"
+workloads = ["search"]
+version = "USalign-c2ea1ce7-TMalign"
+ranking = "avg_tm"
+executable = "{paths.tmalign}"
+
+[tmalign-geometry]
+adapter = "tmalign"
+variant = "cpu"
+workloads = ["search"]
+version = "USalign-c2ea1ce7-TMalign"
+ranking = "qtm"
+alignments = true
+max_alignments = 4000
+executable = "{paths.tmalign}"
+
+[dalilite-geometry]
+adapter = "dalilite"
+variant = "cpu"
+workloads = ["search"]
+version = "5"
+executable = "{paths.dalilite}/bin/dali.pl"
+build = ["python", "install/dalilite.py", "{paths.dalilite}"]
+args = ["--outfmt", "summary,equivalences", "--clean"]
+alignments = true
+
+[ssalign]
+adapter = "ssalign"
+variant = "gpu"
+workloads = ["search"]
+version = "5fe2fb92f352be64ae9a1a052e47d7d3c76485d2"
+executable = "python"
+build = ["bash", "install/ssalign.sh"]
+args = [
+  "--prefilter-threshold", "0.3", "--prefilter-target", "2000", "--max-target", "1000",
+  "--dim", "512", "--n-proc", "{cpu_threads}", "--batch-size", "4", "--cuda-device", "cuda:0",
+]
+
+# PLMSearch d6df1dc (GPU): its checkout and data under {paths.plmsearch} (install/plmsearch.sh), run in SSAlign's
+# environment (torch, fair-esm), PfamScan with its own Pfam environment.
+[plmsearch]
+adapter = "plmsearch"
+variant = "gpu"
+workloads = ["search"]
+version = "d6df1dc"
+executable = "{paths.plmsearch}/repo"
+build = ["bash", "install/plmsearch.sh"]
+python = "{paths.ssalign}/env/bin/python"
+pfam_env = "{paths.plmsearch}/pfam-env/bin"
+pydeps = "{paths.plmsearch}/pydeps"
+foldseek = "{paths.foldseek}"

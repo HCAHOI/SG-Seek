@@ -1,0 +1,68 @@
+# Search indexes that `benchmark run --algorithm sgseek --index NAME[:BUDGET]` selects: the run's --target and the
+# [sgseek] options that read the index (--rep-letters, --graph-walk=GRAPH:BUDGET:WIDTH, --segment-index and, for an
+# index whose segment index has no vector head, --segment-weights).
+#
+# A template: one entry per dataset of the paper, each an index directory {paths.index}/<NAME> as
+# `python -m algorithms.sgseek.index.build_index` writes it with models/one_encoder.pt (target <dir>/<dir name>-sclu,
+# clu/reps, graph.npz, segidx with the encoder's vector head, so no entry_weights). Set {paths.index} in
+# configs/paths.toml, or replace a path here, to use indexes built elsewhere. The paper's runs passed the same options
+# (budget 1000, width 8) with --target and --arg (README).
+#
+# Keys: target (the search target database), scan_targets (the representatives' letters), graph, budget and width
+# (the graph walk), entry_index (the segment index), entry_weights (optional: segment-encoder weights).
+
+[scop140]
+target = "{paths.index}/scop140/scop140-sclu"
+scan_targets = "{paths.index}/scop140/clu/reps"
+graph = "{paths.index}/scop140/graph.npz"
+budget = 1000
+width = 8
+entry_index = "{paths.index}/scop140/segidx"
+
+[cath34k]
+target = "{paths.index}/cath34k/cath34k-sclu"
+scan_targets = "{paths.index}/cath34k/clu/reps"
+graph = "{paths.index}/cath34k/graph.npz"
+budget = 1000
+width = 8
+entry_index = "{paths.index}/cath34k/segidx"
+
+[ted-g3d]
+target = "{paths.index}/ted-g3d/ted-g3d-sclu"
+scan_targets = "{paths.index}/ted-g3d/clu/reps"
+graph = "{paths.index}/ted-g3d/graph.npz"
+budget = 1000
+width = 8
+entry_index = "{paths.index}/ted-g3d/segidx"
+
+[ted-g3d-5m]
+target = "{paths.index}/ted-g3d-5m/ted-g3d-5m-sclu"
+scan_targets = "{paths.index}/ted-g3d-5m/clu/reps"
+graph = "{paths.index}/ted-g3d-5m/graph.npz"
+budget = 1000
+width = 8
+entry_index = "{paths.index}/ted-g3d-5m/segidx"
+
+[pdb20]
+target = "{paths.index}/pdb20/pdb20-sclu"
+scan_targets = "{paths.index}/pdb20/clu/reps"
+graph = "{paths.index}/pdb20/graph.npz"
+budget = 1000
+width = 8
+entry_index = "{paths.index}/pdb20/segidx"
+
+[afdb590k-top1000]
+target = "{paths.index}/afdb590k-top1000/afdb590k-top1000-sclu"
+scan_targets = "{paths.index}/afdb590k-top1000/clu/reps"
+graph = "{paths.index}/afdb590k-top1000/graph.npz"
+budget = 1000
+width = 8
+entry_index = "{paths.index}/afdb590k-top1000/segidx"
+
+[homstrad]
+target = "{paths.index}/homstrad/homstrad-sclu"
+scan_targets = "{paths.index}/homstrad/clu/reps"
+graph = "{paths.index}/homstrad/graph.npz"
+budget = 1000
+width = 8
+entry_index = "{paths.index}/homstrad/segidx"

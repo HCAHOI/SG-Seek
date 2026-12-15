@@ -1,0 +1,46 @@
+# Datasets: the evaluator (adapter) and the raw directory that python -m datasets.process_datasets reads.
+
+# SCOP140 (Foldseek's SCOPe benchmark): 140 queries, 15,211 targets; benchmark.tar.gz and pdb_and_scope.tar.gz
+# extracted here; the targets' PDB entries are downloaded into rcsb_pdb/.
+[scop140]
+adapter = "scop140"
+directory = "{paths.data}/raw/SCOP140"
+source = "https://zenodo.org/records/20432606"
+
+# CATH v4.4.0 S40: 550 queries (one per superfamily) against the other 34,103 domains. Needs cath-domain-list.txt,
+# cath-dataset-nonredundant-S40.list and cath-dataset-nonredundant-S40.pdb.tgz here.
+[cath34k]
+adapter = "scop140"
+directory = "{paths.data}/raw/cath"
+source = "https://download.cathdb.info/cath/releases/all-releases/v4_4_0/"
+
+# GTalign's PDB20: 186 CAMEO queries against 18,801 chains; alignments rescored by TM-align -I.
+[pdb20]
+adapter = "tmalign-rescore"
+directory = "{paths.data}/raw/pdb20"
+source = "https://github.com/minmarg/gtalign-evaluation (db-pdb20.lst, queries-pdb20/); https://files.rcsb.org"
+
+# AFDB590k: 200 AFDB queries against AFDB Swiss-Prot v6; queries/ from its Zenodo archive.
+[afdb590k-top1000]
+adapter = "topk-qtm"
+directory = "{paths.data}/raw/afdb590k"
+source = "Foldseek's Alphafold/Swiss-Prot database; queries from the Zenodo archive"
+
+# TED-G3D 1M and 5M (datasets.ted_g3d).
+[ted-g3d]
+adapter = "ted-g3d"
+directory = "{paths.data}/processed/ted-g3d"
+source = "TED domains of AFDB Swiss-Prot with Gene3D labels (datasets.ted_g3d)"
+
+[ted-g3d-5m]
+adapter = "ted-g3d"
+directory = "{paths.data}/processed/ted-g3d-5m"
+source = "TED-G3D 1M plus TED domains of AFDB50 chains (datasets.ted_g3d.scale)"
+
+# HOMSTRAD as GTalign's evaluation ships it: 398 families, 2,120 structures, HOMSTRAD's reference alignments; each
+# family's first member against the others (1,722 pairs), scored against the reference (Foldseek's protocol, first-last
+# pairs) and by TM-align -I (GTalign's).
+[homstrad]
+adapter = "homstrad"
+directory = "{paths.data}/raw/homstrad"
+source = "https://github.com/minmarg/gtalign-evaluation (homstrad.tar.bz2)"

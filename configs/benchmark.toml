@@ -1,0 +1,8 @@
+[run]
+repeats = 1
+timeout_seconds = 3600
+gpu_memory_sample_interval_ms = 100
+# CPU budget defaults to affinity limited by cgroup quota; --cpu-threads can lower it.
+random_seed = 20260827
+# A run refuses to start with less free space than this on results/ (--min-free-gb overrides).
+min_free_gb = 100

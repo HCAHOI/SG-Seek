@@ -1,0 +1,14 @@
+name: protein-alignment-benchmark
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - cmake>=3.24
+  - ninja
+  - make
+  - pkg-config
+  - perl
+  - rust
+  - zlib     # Foldseek and SG-Seek read .gz structure files only when built against it
+  - bzip2

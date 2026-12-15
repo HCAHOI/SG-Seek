@@ -1,0 +1,12 @@
+.DS_Store
+.conda/
+build/
+data/raw/
+data/processed/
+results/
+__pycache__/
+*.egg-info/
+*.py[cod]
+.venv/
+.pytest_cache/
+data/training/

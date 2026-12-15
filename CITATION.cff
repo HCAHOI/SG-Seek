@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use SG-Seek in your research, please cite this software."
+type: software
+title: "SG-Seek: Sensitive and Efficient Protein Structure Search through a Superposition Graph"
+authors:
+  - family-names: Hao
+    given-names: Chiyu
+    orcid: "https://orcid.org/0009-0002-0603-3295"
+  - family-names: Wang
+    given-names: Ziting
+  - family-names: Luo
+    given-names: Qiong
+    orcid: "https://orcid.org/0000-0002-2861-9492"
+license: GPL-3.0-only
+keywords:
+  - protein structure search
+  - remote homology detection
+  - structural alignment
+  - graph-based index

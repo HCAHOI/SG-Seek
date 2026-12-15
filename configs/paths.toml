@@ -1,0 +1,40 @@
+# Machine-specific locations, read through src/benchmark/config.py: the other configs name them as {paths.NAME}, and
+# code calls benchmark.config.path("NAME"). A value may name another as {paths.NAME}, may start with ~, and is
+# relative to the repository root unless absolute. SGSEEK_PATH_<NAME> in the environment replaces a value
+# (e.g. SGSEEK_PATH_WORKSPACE=/scratch/sgseek).
+
+[paths]
+# Root of tools, databases, indexes and outputs outside the repository.
+workspace = "~/workspace"
+
+# Datasets: raw/ (downloads and construction work) and processed/<dataset>/ (python -m datasets.process_datasets,
+# or python -m datasets.zenodo fetch): each a manifest (search.json, paths relative) and the files it names.
+data = "data"
+
+# SG-Seek indexes, one directory per dataset (configs/indexes.toml), and the ablations' variants.
+index = "{paths.workspace}/idx"
+
+# Tools: Foldseek and GTalign are built in the tree (python -m benchmark build); the others by their installers.
+foldseek = "build/third_party/foldseek-gpu/stage/bin/foldseek"
+gtalign = "build/third_party/gtalign-original-gpu/stage/bin/gtalign"
+reseek = "{paths.workspace}/tools/reseek-v3.01/reseek"
+dalilite = "{paths.workspace}/tools/DaliLite.v5"
+# US-align's TMalign, with the TMalign.cpp it was built from beside it.
+tmalign = "{paths.workspace}/tools/usalign/TMalign"
+# TM-Vec and DeepBLAST: env/ and models/ (install/tmvec.py).
+tmvec = "{paths.workspace}/tools/tmvec"
+# PLMSearch checkout, data and environments (install/plmsearch.sh).
+plmsearch = "{paths.workspace}/tools/plmsearch"
+# SSAlign: upstream/, model/ (SaProt), env/ and harness/ (install/ssalign.sh).
+ssalign = "{paths.workspace}/tools/ssalign"
+# Progres: trained_models/v_0_2_0/trained_model.pt (one ablation and the vector table).
+progres = "{paths.workspace}/tools/progres-data"
+# BLAST (blastp) and CD-HIT, for DaliLite's hierarchical search.
+blast_env = "{paths.workspace}/tools/blast/bin"
+# HMMER 3.4 hmmsearch and cath-resolve-hits, for the TED-G3D Gene3D labels.
+hmmsearch = "{paths.workspace}/tools/hmmer/bin/hmmsearch"
+cath_resolve_hits = "{paths.workspace}/tools/cath-resolve-hits"
+
+# The measurement grid (python -m benchmark grid): rows, logs, target builds (indexes/<dataset>/), quality,
+# summary.json; the offline analyses of its runs write under analysis/<name>/.
+grid = "{paths.workspace}/grid"

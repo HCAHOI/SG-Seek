@@ -1,0 +1,194 @@
+# The measurement grid of the paper (`python -m benchmark grid run|evaluate|report`): every method at every setting on
+# every dataset, run one timed job at a time (benchmark.timing). Keys of [methods.<key>]:
+#   algorithm / geometry   the configs/algorithms.toml entry for homology / geometric datasets
+#   settings               the swept values, cheapest first; standard: the method's standard setting
+#   option                 the setting as --arg options ("{setting}" replaced); none for SG-Seek and its variants
+#   target                 foldseek (the dataset's Foldseek database), structures (its structure files),
+#                          fs-cluster, ssalign (SSAlign's target copies) or index (configs/indexes.toml)
+#   build                  a reusable target build before the searches: fs-cluster, gtalign-cache, ssalign, reseek,
+#                          tmvec-inputs
+#   datasets               where the method runs (default: all six); profile: true projects a cell from its first 5 %
+#                          of queries before running it, and a cell projected past the limit is OOT
+#   prebuilt               datasets whose target build was made beforehand outside the grid (an untimed build, in
+#                          parts on more than one machine): the grid checks it is in place and does not count it
+#   args                   further --arg options; only: a setting run on some datasets alone
+# A cell whose build and search run past the limit (8 h) is OOT; a prebuilt build does not count towards it.
+# Ablation variants of SG-Seek are methods sg-<variant>.
+
+limit_seconds = 28800
+datasets = ["scop140", "cath34k", "pdb20", "ted-g3d", "afdb590k-top1000", "ted-g3d-5m"]
+hits_per_query = { pdb20 = 4001, afdb590k-top1000 = 1001, homstrad = 2121 }
+# Methods with profile = true on TED-G3D 5M: projected from their TED-G3D 1M cells (build and search times the ratio of
+# target counts), as in the paper.
+project_from = { ted-g3d-5m = "ted-g3d" }
+
+[methods.sg]
+settings = [250, 500, 1000, 2000, 4000]
+standard = 1000
+variant = "full"
+
+[methods.fs]
+algorithm = "foldseek-gpu"
+geometry = "foldseek-gpu-aln"
+settings = [500, 1000, 2000, 4000, 8000, 16000, 32000, 64000]
+standard = 2000
+option = ["--max-seqs", "{setting}"]
+target = "foldseek"
+args = ["--remove-tmp-files", "0"]
+
+[methods.fsclu]
+algorithm = "foldseek-gpu"
+geometry = "foldseek-gpu-aln"
+settings = [500, 1000, 2000, 4000, 8000, 16000, 32000, 64000]
+standard = 2000
+option = ["--max-seqs", "{setting}"]
+target = "fs-cluster"
+build = "fs-cluster"
+args = ["--cluster-search", "1", "--remove-tmp-files", "0"]
+
+[methods.reseek]
+algorithm = "reseek"
+geometry = "reseek-geometry"
+settings = ["fast", "sensitive", "verysensitive"]
+standard = "sensitive"
+option = "--mode={setting}"
+target = "structures"
+build = "reseek"
+args = ["--stats=fold"]   # the fold model
+
+[methods.ssalign]
+algorithm = "ssalign"
+settings = [500, 1000, 2000, 4000, 8000]
+standard = 2000
+option = "--prefilter-target={setting}"
+target = "ssalign"
+build = "ssalign"
+datasets = ["scop140", "cath34k", "pdb20", "ted-g3d", "afdb590k-top1000", "ted-g3d-5m"]
+prebuilt = ["ted-g3d", "afdb590k-top1000", "ted-g3d-5m"]   # run.py --embed-only per part, then --vectors
+args = ["--batch-size=20", "--batch-residues=8192"]
+
+[methods.gtalign]
+algorithm = "gtalign-fn-homology"
+geometry = "gtalign-fn-geometry"
+settings = ["s13-p04", "s13-p03", "s9-p04", "s9-p03"]
+standard = "s9-p03"
+target = "structures"
+build = "gtalign-cache"
+profile = true
+
+[methods.tmalign]
+algorithm = "tmalign-homology"
+geometry = "tmalign-geometry"
+settings = ["exhaustive"]
+standard = "exhaustive"
+target = "structures"
+profile = true
+
+[methods.dali]
+algorithm = "dalilite"
+geometry = "dalilite-geometry"
+settings = ["exhaustive"]
+standard = "exhaustive"
+target = "structures"
+profile = true
+
+[methods.dali-hier]
+algorithm = "dalilite-hierarchical"
+settings = ["hierarchical"]
+standard = "hierarchical"
+target = "structures"
+datasets = ["scop140"]
+
+[methods.plmsearch]
+algorithm = "plmsearch"
+settings = ["plmsearch"]
+standard = "plmsearch"
+target = "foldseek"
+datasets = ["scop140", "cath34k", "ted-g3d", "ted-g3d-5m"]
+prebuilt = ["ted-g3d", "ted-g3d-5m"]   # run.py build: embeddings and PfamScan
+
+[methods.tmvec]
+algorithm = "tmvec"
+geometry = "tmvec-geometry"
+settings = [100, 1000, 10000]
+standard = 1000
+option = "--k={setting}"
+target = "foldseek"
+build = "tmvec-inputs"
+datasets = ["scop140", "cath34k", "pdb20", "ted-g3d", "afdb590k-top1000", "ted-g3d-5m"]
+prebuilt = ["ted-g3d", "afdb590k-top1000", "ted-g3d-5m"]   # the packs, and the targets encoded in parts (run.py encode, merge)
+only = { "10000" = ["scop140", "cath34k", "ted-g3d", "ted-g3d-5m"] }   # not PDB20 or AFDB590k: DeepBLAST time grows with k
+
+# SG-Seek's ablations at B = 1000 (Table S8).
+[methods.sg-singleton]
+settings = [1000]
+variant = "singleton"
+datasets = ["scop140", "ted-g3d", "afdb590k-top1000"]
+
+[methods.sg-no-graph]
+settings = [1000]
+variant = "no-graph"
+datasets = ["scop140", "ted-g3d", "afdb590k-top1000"]
+
+[methods.sg-3di]
+settings = [1000]
+variant = "3di"
+datasets = ["scop140", "ted-g3d", "afdb590k-top1000"]
+
+[methods.sg-letters]
+settings = [1000]
+variant = "letters"
+datasets = ["scop140", "ted-g3d", "afdb590k-top1000"]
+
+[methods.sg-progres]
+settings = [1000]
+variant = "progres"
+datasets = ["scop140", "ted-g3d", "afdb590k-top1000"]
+
+[methods.sg-no-bypass]
+settings = [1000]
+variant = "no-bypass"
+datasets = ["scop140", "ted-g3d", "afdb590k-top1000"]
+
+[methods.sg-key]
+settings = [1000]
+variant = "key"
+datasets = ["scop140", "ted-g3d", "afdb590k-top1000"]
+
+# The index-cost sweep (Table S7): N_c candidate representatives per structure from a
+# 1000-long k-mer list, each index searched at three budgets (Fig. S1).
+[methods.sg-nc10]
+settings = [500, 1000, 2000]
+variant = "nc10"
+datasets = ["ted-g3d"]
+
+[methods.sg-nc20]
+settings = [500, 1000, 2000]
+variant = "nc20"
+datasets = ["ted-g3d"]
+
+[methods.sg-nc50]
+settings = [500, 1000, 2000]
+variant = "nc50"
+datasets = ["ted-g3d"]
+
+[methods.sg-nc100]
+settings = [500, 1000, 2000]
+variant = "nc100"
+datasets = ["ted-g3d"]
+
+# Grid instead of soft refinement (Table S7): the index built and searched on sgseek's fragment grids
+[methods.sg-grid]
+settings = [1000]
+variant = "grid"
+datasets = ["ted-g3d"]
+
+# Alignment benchmarks (datasets.reference_free.homstrad): each method once, at a setting under which every family
+# pair is aligned (all 2,120 structures are candidates; GTalign and Foldseek without their prefilters); args are added
+# to the method's own.
+[alignment.homstrad]
+sg = { setting = 4000 }
+fs = { setting = 4000, args = ["--exhaustive-search", "1", "-e", "1e9"] }
+gtalign = { setting = "s9-p00", args = ["-s", "0"] }
+tmalign = { setting = "exhaustive" }
+reseek = { setting = "verysensitive" }   # Reseek's most sensitive mode

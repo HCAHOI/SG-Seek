@@ -1,0 +1,4 @@
+{
+  global: sgseek_open; sgseek_align; sgseek_align_record; sgseek_align_from; sgseek_align_free; sgseek_search; sgseek_entrance; sgseek_letter_candidates; sgseek_hits_evidence; sgseek_local_alignments; sgseek_coarse_tracks; sgseek_coarse_matrices; sgseek_report; sgseek_error; sgseek_close; sgseek_aa_prefilter; sgseek_seq_align; sgseek_learned_letters; sgseek_segment_vectors; sgseek_encode; sgseek_segment_list; sgseek_structure_db; sgseek_aa_scan; sgseek_scan_gate; sgseek_aa_scan_open; sgseek_aa_scan_batch; sgseek_aa_scan_close; sgseek_aa_scan_error; sgseek_seq_align_hold; sgseek_seq_align_release; sgseek_aa_tokens; sgseek_aa_tables; sgseek_aa_bias; sgseek_aa_mask; sgseek_aa_stats; sgseek_words_open; sgseek_words_open_tracks; sgseek_words_plan; sgseek_words_add; sgseek_words_rank; sgseek_words_take; sgseek_words_bytes; sgseek_words_close;
+  local: *;
+};
