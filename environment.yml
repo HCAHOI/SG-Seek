@@ -10,5 +10,7 @@ dependencies:
   - pkg-config
   - perl
   - rust
+  - gcc=12
+  - gxx=12
   - zlib     # Foldseek and SG-Seek read .gz structure files only when built against it
   - bzip2

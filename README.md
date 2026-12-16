@@ -35,7 +35,8 @@ The code is organised as follows:
 
 ## Requirements
 
-- Linux on an AVX2-capable CPU, an NVIDIA GPU with CUDA (`nvcc` on the path), conda and a C++ compiler.
+- Linux on an AVX2-capable CPU, an NVIDIA GPU with CUDA (`nvcc` on the path) and conda. The environment installs
+  GCC 12. SG-Seek requires GCC 11 or newer.
 - The full benchmark needs about 1 TB for datasets and indexes. The quick start uses just one dataset.
 
 ## Quick start
@@ -59,18 +60,27 @@ python -m benchmark build --algorithm foldseek-gpu
 For one search at the paper's standard setting, use SCOP140 from the
 [Zenodo data record](https://doi.org/10.5281/zenodo.24297843). The fetch command requires the record to be public.
 If you have already prepared SCOP140 from its source files as described below, skip the fetch.
+Set `GPU` to the device you want to use for both indexing and search. The grid's `--gpu` option overrides
+`CUDA_VISIBLE_DEVICES` for the search.
 
 ```bash
+GPU=0
+export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES="$GPU"
 python -m datasets.zenodo fetch scop140
 DB=$(python -c "from datasets.manifest import read; print(read('scop140')['target_dir'])")
 I=$(python -c "from benchmark.config import path; print(path('index'))")
 python -m benchmark index-build --db "$DB" --out "$I/scop140" --learned-letters models/one_encoder.pt
-python -m benchmark grid run --methods sg --datasets scop140 --settings 1000
+python -m benchmark grid run --methods sg --datasets scop140 --settings 1000 --gpu "$GPU" --no-wait
 find results/sg-scop140-1000 -name normalized_hits.tsv
+python -m benchmark grid evaluate --methods sg --datasets scop140 --settings 1000
 ```
 
-The hit table lists the ranked targets for each query. Build the index only once. The grid uses GPU 0, skips
-completed searches and by default requires 100 GB free on the filesystem holding `results/`.
+The hit table lists the ranked targets for each query. The first evaluation prints mean $F_{\max}$ at the fold,
+superfamily and family levels (0.384, 0.794 and 0.969 in the paper). Build the index only once. By default,
+the grid requires 100 GB free on the filesystem holding `results/`.
+
+`--no-wait` skips the idle-machine checks. To reproduce the paper's timings, omit `--no-wait` from the first
+run. The grid skips completed searches, so rerunning the command without this flag will not retime them.
 
 ## Full benchmark setup
 
